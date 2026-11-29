@@ -53,10 +53,35 @@ def slop_pattern():
 
 
 SLOP = slop_pattern()
-# Linear scan; lint() checks ">= 4 chars before the match" instead of the old
+# Linear scan; trailing_condition() checks ">= 4 chars before the match" instead of the old
 # prefix pattern, whose backtracking was quadratic on long sentences
 # (a punctuation-free 8,000-word input took ~7s; now sub-millisecond).
 TRAILING_COND = re.compile(r"\s(if|when)\s", re.I)
+# Condition-first after a lead-in word: "First, if", "Even when", "Only if". A command before the comma, as in
+# "Do it, if ready", is not a lead-in, so the lead-ins are a closed list.
+LEAD_IN = (r"first|second|third|next|then|finally|also|however|otherwise|instead|for example|for instance|by default"
+           r"|in practice|in this case|in that case|as a result|even|but|and|or|so")
+# A prepositional phrase of up to four words and a comma is a lead-in too: "After an Edit, if".
+PREP_LEAD_IN = r"(?:after|before|during|in|on|at|for|with|without|by|from|within|under)(?:\s+[^\s,]+){1,3},"
+PARAGRAPH_BREAK = re.compile(r"\n(?:[ \t\r]*\n)+")  # one or more blank lines
+CONDITION_FIRST = re.compile(rf"^(?:(?:{LEAD_IN}),?\s+|{PREP_LEAD_IN}\s+)?(?:only\s+)?(?:if|when)\b", re.I)
+
+
+def trailing_condition(s):
+    """True when the sentence puts "if" or "when" after the command.
+
+    sentences() joins a label line without a closing period, a blank line and the next paragraph, so both checks
+    count from the paragraph of "if": the 4-char prefix and the lead-in. A soft line wrap does not end a paragraph.
+    "Steps", a blank line, then "If ..." or "First, if ..." is condition-first, not trailing.
+    """
+    m = TRAILING_COND.search(s)
+    if not m:
+        return False
+    breaks = list(PARAGRAPH_BREAK.finditer(s, 0, m.start() + 1))  # the newline before "if" can end a blank line
+    para_start = breaks[-1].end() if breaks else 0
+    return m.start() - para_start >= 4 and not CONDITION_FIRST.match(s[para_start:])
+
+
 DASH = re.compile(r"—|(?<!\d)–(?!\d)|(?<= )--(?= )|(?<=[^\s\d]{2}) - (?=[^\s\d]{2})")
 ROTATION_SETS = [
     ("check-verify", re.compile(r"\b(check|verify|confirm|validate|ensure)\w*\b", re.I)),
@@ -66,6 +91,9 @@ LIMITS = {"procedural": 20, "descriptive": 25}
 
 
 # A straight quote opens a quoted string only after whitespace, punctuation or the line start: 5" is an inch mark.
+CODESPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")  # a run of n backticks closes at the next run of n, on one line
+URL = re.compile(r"https?://(?:[^\s*]|\*(?!\*(?:[\s.,;:!?)\]]|$)))+")  # stops before a closing ** (then a space or punctuation), so the bold span survives
+LINK = re.compile(r"(?<=\])\((?:[^()\n]|\([^()\n]*\))*\)")  # a Markdown link destination, up to the matching ")"
 QUOTED = re.compile(r"«[^»\n]*»|“[^”\n]*”|(?<!\w)\"[^\"\n]*\"")
 
 
@@ -75,14 +103,32 @@ def quoted(m):
     return " QUOTED" + (end if end in ".!?" else "")
 
 
-def strip_code(text):
-    text = re.sub(r"```.*?```", " ", text, flags=re.S)
-    text = re.sub(r"`[^`\n]+`", " CODESPAN ", text)  # one word per Rule 8.6
+# A fenced block opens with ``` or ~~~ at the line start and closes with the same marker. An unclosed fence is prose.
+# A backtick opener has no backtick after it on its line: "```npm ci``` installs" is an inline code span, not a fence.
+FENCED = re.compile(r"^ {0,3}(`{3,}(?![^\n]*`)|~{3,}(?!~))[^\n]*\n.*?^ {0,3}\1[`~]*[ \t]*\r?$", re.S | re.M)
+
+
+def keep_lines(m):
+    """A blank in place of the match, with its line breaks, so a line number after it stays the same."""
+    return " " + "\n" * m.group(0).count("\n")
+
+
+def strip_fences(text):
+    text = FENCED.sub(keep_lines, text)
+    return re.sub(r"```.*?```", keep_lines, text, flags=re.S)  # a ``` pair inside a line
+
+
+def strip_code(text, links=False):
+    """links: also mask Markdown link destinations; only the bold check needs it, lint() counts stay as without."""
+    text = strip_fences(text)
+    text = CODESPAN.sub(" CODESPAN ", text)  # one word per Rule 8.6
     text = QUOTED.sub(quoted, text)  # quoted errors and strings stay as in the source
-    text = re.sub(r"^#+\s.*$", " ", text, flags=re.M)  # headings exempt (titles, 8.6)
-    text = re.sub(r"https?://\S+", " URL ", text)
-    text = re.sub(r"^\s*\|[\s:|-]+\|\s*$", " ", text, flags=re.M)  # table separator rows
-    text = re.sub(r"^\s*\|(.*)\|\s*$", lambda m: ". ".join(c.strip() for c in m.group(1).split("|") if c.strip()) + ". ", text, flags=re.M)  # each cell is its own unit, still linted
+    text = re.sub(r"^ {0,3}#+[ \t].*$", " ", text, flags=re.M)  # headings exempt (titles, 8.6), with the indent Markdown allows
+    if links:
+        text = LINK.sub("( URL )", text)
+    text = URL.sub(" URL ", text)
+    text = re.sub(r"^[ \t]*\|[ \t:|-]+\|[ \t]*\r?$", " ", text, flags=re.M)  # table separator rows
+    text = re.sub(r"^[ \t]*\|(.*)\|[ \t]*\r?$", lambda m: ". ".join(c.strip() for c in m.group(1).split("|") if c.strip()) + ". ", text, flags=re.M)  # each cell is its own unit, still linted
     return text
 
 
@@ -114,7 +160,8 @@ def lint_detail(text, text_type):
 
     def locate(sentence, search_from):
         """The sentence's start offset in body, at or after search_from."""
-        start = body.find(sentence, search_from)
+        # sentences() adds a period to a list item without one; the text without it is a prefix of both forms
+        start = body.find(sentence[:-1] if sentence.endswith(".") else sentence, search_from)
         return start if start != -1 else search_from
 
     def add_sentence(category, sentence, start):
@@ -128,11 +175,8 @@ def lint_detail(text, text_type):
         n = len(s.split())
         if n > limit:
             add_sentence("sentence_over_limit", s, pos)
-        m = TRAILING_COND.search(s)
-        if m:
-            line_start = s.rfind("\n", 0, m.start()) + 1
-            if m.start() - line_start >= 4 and not re.match(r"^(if|when)\b", s, re.I):
-                add_sentence("trailing_condition", s, pos)
+        if trailing_condition(s):
+            add_sentence("trailing_condition", s, pos)
         pos += max(len(s), 1)
 
     for m in CONTRACTION.finditer(body):
@@ -177,17 +221,7 @@ def lint(text, text_type):
     counts["em_dash"] = len(DASH.findall(body))
     counts["latin_abbrev"] = len(LATIN.findall(body))
     counts["slop_word"] = len(SLOP.findall(body))
-    def trailing_cond(s):
-        m = TRAILING_COND.search(s)
-        if not m:
-            return False
-        # The whitespace before "if" may be a newline (a wrapped sentence), but
-        # the 4-char prefix must sit on the same line as that whitespace. A
-        # heading, a blank line, then "If ..." is condition-first, not trailing.
-        line_start = s.rfind("\n", 0, m.start()) + 1
-        return m.start() - line_start >= 4 and not re.match(r"^(if|when)\b", s, re.I)
-
-    counts["trailing_condition"] = sum(1 for s in sents if trailing_cond(s))
+    counts["trailing_condition"] = sum(1 for s in sents if trailing_condition(s))
     rotation = 0
     for _, rx in ROTATION_SETS:
         stems = {m.group(1).lower().rstrip("s") for m in rx.finditer(body)}
@@ -258,7 +292,7 @@ Remove the panel:
 
 
 BOLD = re.compile(r"\*\*[^*\n]+\*\*")
-HEADER = re.compile(r"^#{1,6}\s", re.M)
+HEADER = re.compile(r"^ {0,3}#{1,6}\s", re.M)
 BULLET = re.compile(r"^\s*([-*+]|\d+[.)])\s", re.M)
 
 
@@ -269,7 +303,7 @@ def reader_check(text):
     limit: the reply register sets no sentence cap, so it is not part of `visible_total`.
     """
     text = text.replace("\r\n", "\n")
-    prose = re.sub(r"```.*?```", " ", text, flags=re.S)
+    prose = strip_fences(text)
     prose = re.sub(r"`[^`\n]+`", " CODESPAN ", prose)
     prose_no_md = re.sub(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|\|)", "", prose, flags=re.M)
     prose_no_md = re.sub(r"^\s*[\s:|-]+$", "", prose_no_md, flags=re.M)  # table separator rows

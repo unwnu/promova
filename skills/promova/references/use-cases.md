@@ -34,7 +34,7 @@ Keep the uncertainty that the source states. The report separates what is known 
 
 ## Commit messages and PR descriptions
 
-Mode: imperative subject line, descriptive body. The convention already matches STE. Apply the word choice and the sentence limit of the language package to the body. Delete "this PR aims to".
+Mode: imperative subject line, descriptive body. The convention already matches STE. Apply the word choice and the sentence limit of the language package to the body. Delete "this PR aims to". Write the draft of an MR description in a `.md` file, so that the file hook reports its violations.
 
 ## API changelogs and release notes
 
@@ -64,6 +64,10 @@ Mode: strict. STE was written so that non-native maintenance crews can read Engl
 ## UI copy and empty states
 
 Mode: procedural, hard length limits. Buttons and labels are technical names and are exempt. Body copy follows the rules: "No projects yet. Create a project to start."
+
+## Chat messages and announcements
+
+Mode: descriptive. Use the names from the menu, not the keys of the configuration. Write short sentences. Give one fact in each sentence.
 
 ## Where STE does not fit
 

@@ -6,7 +6,7 @@ These rules add to the rules of SKILL.md for English text. SKILL.md gives the ru
 
 1. Procedural text: imperative mood, 20 words per sentence. Descriptive text: simple tenses, 25 words per sentence, six sentences per paragraph at most.
 4. Use simple tenses. No present perfect ("has completed" → "completed"). No "-ing" verb after a comma (", making it easy" → new sentence). Example of active voice with the actor from the source: "You run the migration."
-5. Modals: can, will, must. Never should, would, may, might, could. A required "should" becomes "must". An optional one is deleted.
+5. Modals: can, will, must. Never should, would, may, might, could. A required "should" becomes "must". An optional one is deleted. A "may" or "might" that states a possibility becomes "can": "may depend" becomes "can depend".
 6. Use complete grammar. No contractions, keep articles, keep "that". Write short sentences, not telegraph style.
 7. No semicolons. Write two sentences, or name the relation.
 8. Use `make sure that` for check, verify, confirm, validate, ensure. Use `configuration` for config, settings, options. Break noun chains over three words with a preposition ("the timeout value for the connection pool").

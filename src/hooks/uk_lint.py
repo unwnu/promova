@@ -10,7 +10,7 @@ import re
 
 EN, UK, CYR = "en", "uk", "cyr"
 CYRILLIC_SHARE = 0.30
-FENCE = re.compile(r"^ {0,3}(```|~~~)")
+FENCE = re.compile(r"^ {0,3}(`{3,}(?![^\n]*`)|~{3,})")  # as FENCED in ste_lint.py: "```npm ci``` text" is no fence
 UK_MARKERS = re.compile(r"[іїєґІЇЄҐ]|(?<=[^\W\d_])['’ʼ](?=[^\W\d_])")
 # Inline code, URLs and paths are not prose: their letters do not count toward the language.
 NOT_PROSE = re.compile(

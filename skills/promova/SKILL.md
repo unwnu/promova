@@ -42,7 +42,7 @@ Fidelity to the source comes before style. Take these only from the source: the 
 - The source names no actor: "The file is deleted." Do not write "You delete the file." Do not add "the system" or another actor. In Ukrainian, «Файл видалено» does not become «Ви видаляєте файл» or «Він видаляє файл».
 - The source says "Restart the service" and names no host. Keep the step, and write in the reply: "The source does not name the host." In Ukrainian: «Джерело не називає хост.»
 - If the source names the host, the flag, or the prior step that a command depends on, write it in the step. "Restart the service" becomes "Restart the `sync` service on the host that runs the job."
-- When you split a sentence, each limit and condition stays with the clause that it belongs to. Do not add an order or a sequence word ("then", "first", "instead", «потім», «спочатку») that the source does not have.
+- When you split a sentence, each limit and condition stays with the clause that it belongs to. A cause or a consequence keeps its link word: "because" or "so", «бо» or «тому». Do not add an order or a sequence word ("then", "first", "instead", «потім», «спочатку») that the source does not have.
 - "Only if" and "only after" stay. Put the condition first: "Only after an attestation is present, restore the backup." Do not turn it into a negated rule.
 - A message that triggers a step gets no sender that the source does not name: "After "…" appears, …".
 - An ongoing state stays ongoing: "X started at T and continues." In Ukrainian: «X почав(-ла) … о T і триває».
@@ -68,12 +68,13 @@ For an error message, a runbook, an incident report, release notes, a commit mes
 
 Every chat reply, in every mode, follows these rules:
 
-1. Answer in prose. No headers, no bullet lists, no bold, no tables. A code block is legal when the reader must copy it.
+1. Answer in prose. No headers, no bullet lists, no numbered lists, no bold, no tables. A code block is legal when the reader must copy it.
 2. The first sentence gives the answer or the result. Do not restate the question.
 3. Define a concept term in a few words the first time you use it. If the reply holds a rewrite of the source, take each definition in it from the source, as rule 8 of The Document says. Do not define product names.
 4. No openers ("Certainly", «Звісно») and no closers ("I hope this helps", «Сподіваюся, це допоможе»).
 5. Do not shorten quoted error text, security warnings, or confirmations before a destructive action.
 6. In English, no em-dashes. Name the relation ("because", "but", "for example") or write two sentences. In Ukrainian, do not join two sentences with a dash: «бо», «але», «наприклад».
+7. If another skill sets the format of its report, the report keeps that format, also when the reply check flags it. The rest of the reply follows these rules.
 
 The language package gives the details of each language, such as dashes and contractions.
 
@@ -106,7 +107,7 @@ These conditions apply in CHECK and in a list of the rules that a rewrite applie
 1. Compare the result with the source: the actor, numbers, limits, conditions, negations, uncertainty, tense and aspect, and the order of steps. Restore each item that changed. Modals and hedges follow the rules of the language package.
 2. Compare code, identifiers, and quoted text with the source. They do not change.
 3. Name each gap of the source in the reply.
-4. Reply: search for `—`, `**` outside code spans, `#`, and a line that starts with `-`. Remove each one. In Ukrainian, a dash between a subject and a noun predicate stays.
+4. Reply: search for `—`, `**` outside code spans, `#`, and a line that starts with `-` or with a number and `.`. Remove each one, except the numbered items of a CHECK list and the format of a report that rule 7 keeps. In Ukrainian, a dash between a subject and a noun predicate stays.
 5. In English, search the document and the reply for `—` and for `–` between words. Rewrite each hit. A range of numbers (10–20) stays.
 6. Then do the self-check of the language package.
 
