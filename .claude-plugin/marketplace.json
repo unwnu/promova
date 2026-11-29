@@ -1,0 +1,13 @@
+{
+  "name": "promova",
+  "owner": {
+    "name": "unwnu"
+  },
+  "plugins": [
+    {
+      "name": "promova",
+      "source": "./",
+      "description": "Write, rewrite, or check plain technical text in English or Ukrainian. English follows ASD-STE100 Simplified Technical English. Ukrainian follows an adaptation of the same principles. The facts and the code of the source do not change. Зрозумілий технічний текст англійською чи українською: написати, переписати або перевірити. Англійська за ASD-STE100, українська за адаптацією тих самих принципів. Факти й код джерела не змінюються."
+    }
+  ]
+}

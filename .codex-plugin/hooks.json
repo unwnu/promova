@@ -1,0 +1,19 @@
+{
+  "description": "Load promova rules automatically for each Codex session.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"${PLUGIN_ROOT}\" ] && node \"${PLUGIN_ROOT}/src/hooks/promova-activate.js\" || true",
+            "timeout": 5,
+            "statusMessage": "Loading promova...",
+            "additionalContextLimit": 0
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "promova",
+  "version": "0.1.0",
+  "description": "Write, rewrite, or check plain technical text in English or Ukrainian. English follows ASD-STE100 Simplified Technical English. Ukrainian follows an adaptation of the same principles. The facts and the code of the source do not change. Зрозумілий технічний текст англійською чи українською: написати, переписати або перевірити. Англійська за ASD-STE100, українська за адаптацією тих самих принципів. Факти й код джерела не змінюються.",
+  "author": {
+    "name": "Соломінський Руслан"
+  },
+  "homepage": "https://github.com/unwnu/promova",
+  "repository": "https://github.com/unwnu/promova",
+  "keywords": [
+    "technical-writing",
+    "documentation",
+    "ste",
+    "asd-ste100"
+  ],
+  "skills": "./skills/",
+  "hooks": "./.codex-plugin/hooks.json",
+  "interface": {
+    "displayName": "promova",
+    "shortDescription": "Clear technical text in English and Ukrainian. Зрозумілий технічний текст англійською й українською.",
+    "longDescription": "Load plain-language rules automatically for documentation, procedures, error messages, runbooks, release notes, and incident reports: ASD-STE100 Simplified Technical English for English text and an adaptation of the same principles for Ukrainian text. Правила зрозумілого письма для документації, процедур, повідомлень про помилки, runbook, release notes і звітів про інциденти: ASD-STE100 для англійського тексту й адаптація тих самих принципів для українського.",
+    "developerName": "Соломінський Руслан",
+    "category": "Productivity",
+    "capabilities": [
+      "Write"
+    ],
+    "websiteURL": "https://github.com/unwnu/promova",
+    "defaultPrompt": [
+      "Rewrite this technical text in plain English.",
+      "Перепиши цей технічний текст простою мовою.",
+      "Check this document for plain English violations."
+    ],
+    "brandColor": "#2563EB"
+  }
+}
